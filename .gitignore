@@ -7,3 +7,4 @@ out/
 
 # Local vehicle uploads
 storage/
+.vercel
