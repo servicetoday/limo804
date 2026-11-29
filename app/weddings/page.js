@@ -23,7 +23,7 @@ export default function WeddingsPage() {
     <a className="skip-link" href="#main">Skip to content</a>
     <header className="site-header"><ManageBookingLink /><div className={`header-inner ${styles.header}`}>
       <Logo />
-      <nav aria-label="Main navigation"><Link href="/">Home</Link><Link href="/fleet">Our Fleet</Link><Link href="/airport-transfers">Airport Transfers</Link><Link href="/corporate">Corporate</Link><Link href="/weddings" aria-current="page">Weddings</Link><Link href="/contact">Contact</Link></nav>
+      <nav aria-label="Main navigation"><Link href="/">Home</Link><Link href="/fleet">Our Fleet</Link><Link href="/airport-transfers">Airport Transfers</Link><Link href="/corporate">Corporate</Link><Link href="/weddings" aria-current="page">Weddings</Link><Link href="/tours">Tours</Link><Link href="/interstate-transfer">Interstate Transfer</Link><Link href="/contact">Contact</Link></nav>
       <Link className="gold-button" href="/quote">Get a quote</Link>
     </div></header>
     <main id="main" className={styles.main}>

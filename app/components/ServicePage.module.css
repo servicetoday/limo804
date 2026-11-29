@@ -41,5 +41,6 @@
 .faq summary{cursor:pointer;font-size:24px;line-height:1.4;color:#23364b}
 .faq details p{margin:15px 0 0}
 .faq a{text-decoration:underline;text-underline-offset:3px;color:#95702d}
-@media(max-width:1100px){.header{flex-wrap:wrap}.header nav{order:4;flex-basis:100%;justify-content:center;margin:0;padding:6px 0}.header>a:last-child{margin-left:auto}.intro,.planningInner,.faq{gap:35px}}
+@media(max-width:1180px){.header{flex-wrap:wrap}.header nav{order:4;flex-basis:100%;flex-wrap:wrap;justify-content:center;margin:0;padding:6px 0}.header>a:last-child{margin-left:auto}}
+@media(max-width:1100px){.intro,.planningInner,.faq{gap:35px}}
 @media(max-width:760px){.header nav{font-size:16px;gap:18px;flex-wrap:wrap}.header>a:last-child{font-size:12px;padding:12px 16px}.main h2{font-size:38px}.main h3{font-size:27px}.intro,.planningInner,.faq{grid-template-columns:1fr;gap:25px;padding-top:38px;padding-bottom:38px}.intro>div:last-child{padding:0}.intro p:not(:global(.eyebrow)),.lead,.cards p,.planning p,.faq details p{font-size:19px}.comparison{padding:36px 0}.tableScroll th,.tableScroll td{padding:16px}.tableScroll table{font-size:13px}.occasions{padding-top:38px;padding-bottom:38px}.cards{grid-template-columns:1fr;gap:16px;margin-top:24px}.cards article{padding:24px}.faq summary{font-size:22px}.hero :global(.hero-actions){align-items:flex-start}}

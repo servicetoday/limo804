@@ -18,7 +18,7 @@ export default function AirportTransfersPage() {
       <ManageBookingLink />
       <div className="header-inner airport-header">
         <Logo />
-        <nav aria-label="Main navigation"><Link href="/">Home</Link><Link href="/fleet">Our Fleet</Link><Link href="/airport-transfers" aria-current="page">Airport Transfers</Link><Link href="/corporate">Corporate</Link><Link href="/weddings">Weddings</Link><Link href="/contact">Contact</Link></nav>
+        <nav aria-label="Main navigation"><Link href="/">Home</Link><Link href="/fleet">Our Fleet</Link><Link href="/airport-transfers" aria-current="page">Airport Transfers</Link><Link href="/corporate">Corporate</Link><Link href="/weddings">Weddings</Link><Link href="/tours">Tours</Link><Link href="/interstate-transfer">Interstate Transfer</Link><Link href="/contact">Contact</Link></nav>
         <a className="header-phone" href="tel:0416934865"><Phone size={20} /><span>0416 934 865</span></a>
         <a className="gold-button" href="#airport-quote">Get a quote</a>
       </div>

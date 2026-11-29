@@ -22,7 +22,7 @@ export default async function FleetPage() {
       <ManageBookingLink />
       <div className={`header-inner ${styles.header}`}>
         <Logo />
-        <nav aria-label="Main navigation"><Link href="/">Home</Link><Link href="/fleet" aria-current="page">Our Fleet</Link><Link href="/airport-transfers">Airport Transfers</Link><Link href="/corporate">Corporate</Link><Link href="/weddings">Weddings</Link><Link href="/contact">Contact</Link></nav>
+        <nav aria-label="Main navigation"><Link href="/">Home</Link><Link href="/fleet" aria-current="page">Our Fleet</Link><Link href="/airport-transfers">Airport Transfers</Link><Link href="/corporate">Corporate</Link><Link href="/weddings">Weddings</Link><Link href="/tours">Tours</Link><Link href="/interstate-transfer">Interstate Transfer</Link><Link href="/contact">Contact</Link></nav>
         <Link className="gold-button" href="/quote">Get a quote</Link>
       </div>
     </header>

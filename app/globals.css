@@ -43,6 +43,19 @@
 .site-header{position:relative}
 .booking-utility a{font-size:14px}
 @media(max-width:760px){.navigation{top:100%}}
+#home .navigation{gap:clamp(16px,1.8vw,33px)}
+#home .header-phone{font-size:20px}
+#contact.contact-section a[href^="tel:"]{font-size:15px}
+@media(max-width:1380px){#home .header-phone{display:none}}
+@media(min-width:1001px) and (max-width:1100px){#home .navigation{gap:16px}}
+@media(max-width:1000px){
+  #home .header-book{margin-left:auto}
+  #home .menu-toggle{display:block;padding:7px}
+  #home .navigation{display:none;position:absolute;top:100%;left:0;right:0;padding:18px 25px 24px;background:#091420;z-index:10;border-bottom:1px solid var(--gold)}
+  #home .navigation.is-open{display:flex;flex-direction:column;gap:0;align-items:stretch}
+  #home .navigation a{padding:12px;font-size:20px}
+  #home .navigation .active:after{display:none}
+}
 
 /* Booking workspace, inspired by the supplied journey planner. */
 .booking-page{position:relative;isolation:isolate;background:#fafbfc;padding-top:38px;color:var(--navy)}

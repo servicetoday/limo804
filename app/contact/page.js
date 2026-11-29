@@ -12,7 +12,7 @@ export const metadata = {
 export default function ContactPage() {
   return <div className={styles.page}>
     <a className="skip-link" href="#main">Skip to content</a>
-    <header className={`site-header ${styles.header}`}><div className="header-inner"><Logo /><nav className={styles.navigation} aria-label="Main navigation"><Link href="/">Home</Link><Link href="/fleet">Our fleet</Link><Link href="/contact" aria-current="page">Contact</Link><Link href="/quote" className={styles.quoteLink}>Get a quote<ArrowRight size={15} /></Link></nav></div></header>
+    <header className={`site-header ${styles.header}`}><div className="header-inner"><Logo /><nav className={styles.navigation} aria-label="Main navigation"><Link href="/">Home</Link><Link href="/fleet">Our fleet</Link><Link href="/tours">Tours</Link><Link href="/interstate-transfer">Interstate Transfer</Link><Link href="/contact" aria-current="page">Contact</Link><Link href="/quote" className={styles.quoteLink}>Get a quote<ArrowRight size={15} /></Link></nav></div></header>
     <main id="main" className={styles.main}>
       <div className={styles.intro}><p>GET IN TOUCH</p><h1>Let’s talk about your journey.</h1><span>A question, a special request, or help with a booking. We’re here to help.</span></div>
       <div className={styles.layout}>
