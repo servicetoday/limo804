@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { CarFront, Edit3, LogOut, Plus, Upload } from 'lucide-react';
 import Logo from '../../components/Logo';
+import { fleetImageMaxBytes, fleetImageSizeError } from '../../../lib/fleet-image-limit';
 
 const emptyVehicle = { name: '', category: 'sedan', passengers: 3, suitcases: 3, image: '', imageAlt: '', tagline: '', description: '', details: '', features: [], isActive: false, sortOrder: 0 };
 
@@ -23,10 +24,12 @@ export default function FleetAdmin({ initialVehicles, initialError }) {
   function update(name, value) { setVehicle(current => ({ ...current, [name]: value })); }
   async function api(url, options = {}) {
     const response = await fetch(url, options);
-    const result = await response.json();
     if (response.status === 401) { router.replace('/admin/login'); throw new Error('Your session expired. Please sign in again.'); }
-    if (!response.ok) throw new Error(result.error || 'The request failed.');
-    return result;
+    if (!response.ok) {
+      const result = await response.json().catch(() => null);
+      throw new Error(result?.error || (response.status === 413 ? fleetImageSizeError : 'The request failed. Please try again.'));
+    }
+    return response.json();
   }
   function reset() { setVehicle({ ...emptyVehicle }); setEditingId(null); setFeatureText(''); }
   async function reload() { const data = await api('/api/admin/fleet'); setVehicles(data.vehicles); }
@@ -56,9 +59,9 @@ export default function FleetAdmin({ initialVehicles, initialError }) {
   }
   async function upload(event) {
     const file = event.target.files?.[0]; if (!file) return;
-    setUploading(true); setError('');
+    setUploading(true); setError(''); setNotice('');
     try {
-      if (file.size > 5 * 1024 * 1024) throw new Error('Choose an image under 5 MB.');
+      if (file.size > fleetImageMaxBytes) throw new Error(fleetImageSizeError);
       const body = new FormData(); body.append('image', file);
       const data = await api('/api/admin/uploads', { method: 'POST', body });
       update('image', data.image); setNotice('Image uploaded. Save the vehicle to use it.');
@@ -74,12 +77,12 @@ export default function FleetAdmin({ initialVehicles, initialError }) {
     <main className="admin-main"><div className="admin-title"><div><p className="eyebrow">Limo804 administration</p><h1>Fleet manager</h1><p>Add vehicles, update capacities and choose what appears on your website.</p></div><span>{vehicles.length} vehicle{vehicles.length === 1 ? '' : 's'}</span></div>
       <div aria-live="polite">{error && <p className="admin-error" role="alert">{error}</p>}{notice && <p className="admin-notice" role="status">{notice}</p>}</div>
       <div className="admin-columns">
-        <section className="admin-editor" ref={editorRef}><div className="admin-panel-title"><h2>{editingId ? 'Edit vehicle' : 'Add a vehicle'}</h2>{editingId && <button type="button" className="admin-text-button" onClick={reset}><Plus size={15} />Add new instead</button>}</div>
+        <section className="admin-editor" ref={editorRef}><div className="admin-panel-title"><h2>{editingId ? 'Edit vehicle' : 'Add a vehicle'}</h2>{editingId && <button type="button" className="admin-text-button" disabled={busy || uploading} onClick={reset}><Plus size={15} />Add new instead</button>}</div>
           <form className="admin-form" onSubmit={save}><fieldset disabled={busy || uploading}>
             {field('name', 'Vehicle name', { required: true, maxLength: 120, placeholder: 'e.g. Mercedes-Benz E-Class' })}
             <div className="admin-form-grid"><label>Category<select value={vehicle.category} onChange={e => update('category', e.target.value)}><option value="sedan">Sedans</option><option value="suv">Luxury SUVs</option></select></label>{field('sortOrder', 'Display order', { type: 'number', min: 0, max: 9999, required: true })}</div>
             <div className="admin-form-grid">{field('passengers', 'Passengers', { type: 'number', min: 1, max: 7, required: true })}{field('suitcases', 'Suitcases', { type: 'number', min: 0, max: 20, required: true })}</div>
-            <div className="admin-image-field"><label>Vehicle image<input value={vehicle.image} onChange={e => update('image', e.target.value)} required maxLength={1000} placeholder="HTTPS URL or upload an image below" /></label><label className="admin-upload"><Upload size={17} />{uploading ? 'Uploading…' : 'Upload image'}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={upload} disabled={busy || uploading} /></label><small>JPG, PNG or WebP · up to 5 MB. Local /images/ paths also work.</small>{vehicle.image && <img className="admin-image-preview" src={vehicle.image} alt={vehicle.imageAlt || 'Vehicle preview'} />}</div>
+            <div className="admin-image-field"><label>Vehicle image<input value={vehicle.image} onChange={e => update('image', e.target.value)} required maxLength={1000} placeholder="HTTPS URL or upload an image below" /></label><label className="admin-upload"><Upload size={17} />{uploading ? 'Uploading…' : 'Upload image'}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={upload} disabled={busy || uploading} /></label><small>JPG, PNG or WebP · up to 4 MB. Local /images/ paths also work.</small>{vehicle.image && <img className="admin-image-preview" src={vehicle.image} alt={vehicle.imageAlt || 'Vehicle preview'} />}</div>
             {field('imageAlt', 'Image description', { maxLength: 200, placeholder: 'Describe the vehicle in the image' })}
             {field('tagline', 'Short tagline', { maxLength: 180 })}
             <label>Description<textarea rows={3} value={vehicle.description} onChange={e => update('description', e.target.value)} required maxLength={5000} /></label>

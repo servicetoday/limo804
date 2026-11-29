@@ -80,7 +80,7 @@ Open http://localhost:3000/admin/fleet and sign in using the admin credentials i
 
 Archive hides the vehicle using `deleted_at`; it does not permanently delete the database row. The table includes vehicle details, capacity, category, publication status, display order and timestamps.
 
-Uploads accept JPG, PNG or WebP images up to 5 MB. They are saved in `storage/fleet/` and served through `/uploads/fleet/[filename]`. Preserve this ignored directory with database backups when moving the site; uploads require a persistent filesystem. Image URLs may also use HTTPS or a local `/images/` path.
+Uploads accept JPG, PNG or WebP images up to 4 MB. Run `npm run db:migrate` before deploying the upload change. New uploads are stored in MySQL and served through `/uploads/fleet/[filename]`. Older uploads are still served from `storage/fleet/` where those files are available. Image URLs may also use HTTPS or a local `/images/` path.
 
 Database credentials remain server-side. Admin endpoints require signed HTTP-only session cookies; writes also check the request origin. Inputs are validated before parameterized SQL queries. Admin pages are excluded from search indexing.
 
