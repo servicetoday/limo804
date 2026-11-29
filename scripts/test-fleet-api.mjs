@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFile, unlink } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import mysql from 'mysql2/promise';
 import nextEnv from '@next/env';
 nextEnv.loadEnvConfig(process.cwd());
@@ -28,19 +28,24 @@ try {
   uploadPath = (await uploaded.json()).image;
   assert.match(uploadPath, /^\/uploads\/fleet\/[a-f0-9]{32}\.jpg$/);
   const servedImage = await request(uploadPath, {}, false); assert.equal(servedImage.status, 200);
+  assert.equal(servedImage.headers.get('content-type'), 'image/jpeg');
   assert.deepEqual(Buffer.from(await servedImage.arrayBuffer()), imageBytes);
   const unsafeFile = new FormData(); unsafeFile.set('image', new File(['<script>bad</script>'], 'bad.jpg', { type: 'image/jpeg' }));
   assert.equal((await request('/api/admin/uploads', { method: 'POST', body: unsafeFile })).status, 400);
-  const vehicle = { name: `Integration Test ${Date.now()}`, category: 'sedan', passengers: 3, suitcases: 3, image: uploadPath, imageAlt: 'Integration test vehicle', tagline: 'Test record', description: 'Temporary integration test record.', details: '', features: ['Test'], isActive: false, sortOrder: 9999 };
+  const vehicle = { name: `Integration Test ${Date.now()}`, category: 'sedan', passengers: 3, suitcases: 3, image: '/images/fleet-suv.jpg', imageAlt: 'Integration test vehicle', tagline: 'Test record', description: 'Temporary integration test record.', details: '', features: ['Test'], isActive: false, sortOrder: 9999 };
   const created = await request('/api/admin/fleet', json('POST', vehicle)); assert.equal(created.status, 201);
   const saved = (await created.json()).vehicle; id = saved.id;
   assert.equal(saved.name, vehicle.name);
   assert.ok(!(await (await request('/api/fleet', {}, false)).json()).vehicles.some(item => item.id === id));
   assert.ok((await (await request('/api/admin/fleet')).json()).vehicles.some(item => item.id === id));
-  assert.equal((await request(`/api/admin/fleet/${id}`, json('PUT', { ...vehicle, isActive: true, suitcases: 4 }))).status, 200);
+  assert.equal((await request(`/api/admin/fleet/${id}`, json('PUT', { ...vehicle, image: uploadPath, isActive: true, suitcases: 4 }))).status, 200);
+  assert.equal((await (await request(`/api/admin/fleet/${id}`)).json()).vehicle.image, uploadPath);
   const publicList = (await (await request('/api/fleet', {}, false)).json()).vehicles;
   assert.equal(publicList.find(item => item.id === id).suitcases, 4);
-  assert.ok((await (await request('/fleet', {}, false)).text()).includes(vehicle.name));
+  assert.equal(publicList.find(item => item.id === id).image, uploadPath);
+  const fleetPage = await (await request('/fleet', {}, false)).text();
+  assert.ok(fleetPage.includes(vehicle.name));
+  assert.ok(fleetPage.includes(uploadPath));
   assert.ok((await (await request(`/quote?vehicle=sedan&fleet=${id}`, {}, false)).text()).includes(vehicle.name));
   assert.equal((await request(`/api/admin/fleet/${id}`, { method: 'DELETE' })).status, 200);
   assert.equal((await request(`/api/admin/fleet/${id}`)).status, 404);
@@ -48,9 +53,12 @@ try {
   assert.equal((await request('/api/admin/auth/logout', { method: 'POST' })).status, 200);
   console.log('PASS: admin authorization, session login, CSRF rejection, validation, upload/download, draft visibility, create/update/publish, public page, quote preference, archive and logout.');
 } finally {
-  if (id) {
+  const filename = /^\/uploads\/fleet\/([a-f0-9]{32}\.jpg)$/.exec(uploadPath)?.[1];
+  if (id || filename) {
     const connection = await mysql.createConnection({ host: process.env.DB_HOST, port: Number(process.env.DB_PORT || 3306), user: process.env.DB_USER, password: process.env.DB_PASSWORD || '', database: process.env.DB_NAME });
-    try { await connection.execute("DELETE FROM fleet WHERE id = ? AND name LIKE 'Integration Test %'", [id]); } finally { await connection.end(); }
+    try {
+      if (id) await connection.execute("DELETE FROM fleet WHERE id = ? AND name LIKE 'Integration Test %'", [id]);
+      if (filename) await connection.execute('DELETE FROM fleet_images WHERE filename = ?', [filename]);
+    } finally { await connection.end(); }
   }
-  if (/^\/uploads\/fleet\/[a-f0-9]{32}\.jpg$/.test(uploadPath)) await unlink('storage/fleet/' + uploadPath.split('/').pop());
 }
