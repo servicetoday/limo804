@@ -22,6 +22,14 @@ test('pending booking email shows its reference, price and pending status', () =
   assert.throws(() => bookingEmailContent({}), /No booking/);
 });
 
+test('booking email includes the private booking and payment link', () => {
+  const url = 'https://limo804.com.au/quote/view/10.private';
+  const quote = { reference: 'q-test', journeys: [], customer_offer: { status: 'accepted', booking_id: 20, url }, booking: { id: 20, reference: 'B-TEST', status: 'confirmed', currency: 'AUD', total_amount: '80.00' } };
+  const email = bookingEmailContent(quote);
+  assert.ok(email.text.includes(`${url}/payment`));
+  assert.ok(email.html.includes(`href="${url}/payment"`));
+});
+
 test('admin quote and booking alerts include passenger contacts and journey details', () => {
   const quote = { reference: 'Q-ADMIN', passenger_snapshot: { displayName: 'Alex <Lee>', email: 'alex@example.com', countryCode: '+61', mobile: '0412345678' }, customer_snapshot: { displayName: 'Booker', email: 'booker@example.com' }, chauffeur_note: 'Please call on arrival', journeys: [{ pickup_location: 'Airport', dropoff_location: 'Hotel', timing_source: 'flight', arriving_flight: 'EK412', passengers: 3, stops: [{ sequence_number: 1, location: 'Mascot' }] }], booking: { reference: 'B-ADMIN', status: 'confirmed', currency: 'AUD', total_amount: '150.00' } };
   const received = adminNotificationContent(quote);

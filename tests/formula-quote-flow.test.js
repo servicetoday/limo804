@@ -93,6 +93,16 @@ test('missing formula data never creates a zero-price acceptance offer', async (
   assert.equal(offer, null);
 });
 
+test('phone-only customers can get and accept the formula quote without an email', async () => {
+  const raw = payload(); delete raw.customer.email;
+  assert.equal((await submitQuote(raw)).status, 'quoted');
+  assert.equal(offer.recipient, '');
+  const { offerToken } = await import('../lib/quote-offer-token.js');
+  const accepted = await acceptCustomerOffer(offerToken(offer, 'formula-flow-test'));
+  assert.equal(accepted.booking.status, 'confirmed');
+  assert.equal(accepted.recipient, '');
+});
+
 test('offer failure rolls back the request instead of committing a quote without acceptance', async () => {
   failOffer = true;
   await assert.rejects(submitQuote(payload()), /Offer storage unavailable/);

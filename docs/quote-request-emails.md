@@ -7,8 +7,10 @@ price automatically, with a private seven-day acceptance offer created in the
 same transaction. No staff price or vehicle review is required.
 
 After entering contact details, customers send the request without a review
-modal and immediately see the saved quote. Automatic customer emails (when
-`MAILTRAP_AUTO_SEND=true`) contain the price and private acceptance link. The
+modal and immediately see the saved quote. Customers with an email receive the price and private acceptance link by
+email (when `MAILTRAP_AUTO_SEND=true`). Customers without an email can still submit and view their quote online,
+but receive no outbound link. Booking acceptance also uses email only. When someone
+books for another passenger, notifications go to the booker contact. The
 customer chooses **Accept quote & book** once to create the booking and open
 the payment page. Stripe sandbox checkout collects a test payment using the
 accepted amount. See [Stripe sandbox setup](stripe-sandbox.md) for deployment,
@@ -39,3 +41,6 @@ work around a failed check. Validate local staging, then hosted staging before
 production promotion.
 
 Previously sent acknowledgement emails are not resent automatically.
+
+Customer quote and booking notifications use email only. No customer SMS is
+sent. Driver assignment SMS continues to use the existing ClickSend workflow.

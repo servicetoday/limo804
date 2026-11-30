@@ -4,6 +4,33 @@ import { sydneyPickup, validateQuote, validateQuoteUpdate } from '../lib/quote-v
 const now = new Date('2030-01-01T00:00:00Z');
 function payload() { return { submissionKey: 'd9345316-d4f1-4e08-b5e6-e23a0e871899', trip: { service: 'transfer', journey: 'one-way', legs: [{ pickup: 'Sydney Airport', dropoff: 'Sydney CBD', date: '2030-01-02', time: '10:00', passengers: 3, stops: [] }] }, customer: { firstName: 'Alex', lastName: 'Lee', email: 'ALEX@example.com', countryCode: '+61', mobile: '0412 345 678', someoneElse: false } }; }
 
+test('customer needs a phone or email, and each supplied method must be valid', () => {
+  const raw = payload();
+  delete raw.customer.email;
+  assert.equal(validateQuote(raw, now).customer.passenger.email, '');
+  raw.customer.email = 'ALEX@example.com';
+  delete raw.customer.mobile; delete raw.customer.countryCode;
+  const emailOnly = validateQuote(raw, now).customer.passenger;
+  assert.equal(emailOnly.mobile, null); assert.equal(emailOnly.countryCode, null);
+  raw.customer.email = ' ';
+  assert.throws(() => validateQuote(raw, now), /phone number or email/);
+  Object.assign(raw.customer, { mobile: 'abc123', countryCode: '+61', email: 'alex@example.com' });
+  assert.throws(() => validateQuote(raw, now), /phone number/);
+  Object.assign(raw.customer, { mobile: '0412345678', email: 'alex@' });
+  assert.throws(() => validateQuote(raw, now), /email address/);
+});
+
+test('third-party bookers also need either phone or email', () => {
+  const raw = payload();
+  Object.assign(raw.customer, { someoneElse: true, bookerName: 'Taylor', bookerMobile: '0412345678', bookerCountryCode: '+61' });
+  const booker = validateQuote(raw, now).customer.booker;
+  assert.equal(booker.email, ''); assert.equal(booker.mobile, '0412345678');
+  raw.customer.bookerMobile = '';
+  assert.throws(() => validateQuote(raw, now), /Booker contact.*phone number or email/);
+  raw.customer.bookerEmail = 'taylor@example.com';
+  assert.equal(validateQuote(raw, now).customer.booker.email, 'taylor@example.com');
+});
+
 test('airport quotes preserve manual timing, flight numbers and luggage for either direction', () => {
   for (const departure of [false, true]) {
     const raw = payload();

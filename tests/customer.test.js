@@ -18,6 +18,19 @@ test('rejects invalid mobile numbers and email addresses', () => {
 });
 test('requires booker contact details only for third-party bookings', () => {
   assert.equal(validateCustomer({ ...customer, someoneElse: true }).field, 'bookerName');
-  assert.equal(validateCustomer({ ...customer, someoneElse: true, bookerName: 'Taylor' }).field, 'bookerEmail');
+  assert.equal(validateCustomer({ ...customer, someoneElse: true, bookerName: 'Taylor' }).field, 'bookerMobile');
   assert.equal(validateCustomer({ ...customer, someoneElse: true, bookerName: 'Taylor', bookerEmail: 'taylor@example.com' }), null);
+});
+
+test('accepts phone only, email only or both, but rejects neither', () => {
+  assert.equal(validateCustomer({ ...customer, email: ' ' }), null);
+  assert.equal(validateCustomer({ ...customer, mobile: '', countryCode: '' }), null);
+  assert.equal(validateCustomer({ ...customer, email: '', mobile: ' ' }).field, 'mobile');
+});
+
+test('bookers can supply a phone instead of an email', () => {
+  const booker = { ...customer, someoneElse: true, bookerName: 'Taylor', bookerMobile: '0412345678' };
+  assert.equal(validateCustomer(booker), null);
+  assert.equal(validateCustomer({ ...booker, bookerEmail: 'bad@' }).field, 'bookerEmail');
+  assert.equal(validateCustomer({ ...booker, bookerMobile: '123' }).field, 'bookerMobile');
 });
