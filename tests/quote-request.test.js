@@ -69,3 +69,20 @@ test('release preflight requires nullable JSON and performs only reads', async (
   assert.equal(queries.length, 2);
   assert.ok(queries.every(sql => sql.startsWith('SELECT')));
 });
+
+test('release preflight accepts MariaDB JSON only with its validation constraint', async () => {
+  for (const ddl of [
+    'CREATE TABLE quotes (`estimated_fare` longtext DEFAULT NULL CHECK (json_valid(`estimated_fare`)))',
+    'CREATE TABLE quotes (`estimated_fare` longtext DEFAULT NULL)',
+    'CREATE TABLE quotes (`estimated_fare` longtext, `other` longtext CHECK (json_valid(`other`)))',
+  ]) {
+    const queries = [];
+    const db = { execute: async sql => {
+      queries.push(sql);
+      return sql.startsWith('SHOW') ? [[{ 'Create Table': ddl }]] : [[{ data_type: 'longtext', is_nullable: 'YES' }]];
+    } };
+    if (ddl.includes('json_valid(`estimated_fare`)')) await checkQuoteRequestDatabase(db);
+    else await assert.rejects(checkQuoteRequestDatabase(db), /Release blocked/);
+    assert.ok(queries.every(sql => sql.startsWith('SELECT') || sql === 'SHOW CREATE TABLE quotes'));
+  }
+});
