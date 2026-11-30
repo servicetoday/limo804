@@ -117,7 +117,7 @@ export default function QuoteForm({ initialVehicle = '', selectedFleet = null, v
       return;
     }
     if (!form.reportValidity()) return;
-    setTrip({ ...data, service, journey, fareEstimate: fareTotal, returnWaitingMinutes, legs: reviewLegs.map(leg => ({ ...leg, pickup: leg.pickup.trim(), dropoff: leg.dropoff.trim() })), attachment, flightText: [airportOnly ? `Airport transfer: ${legs[0].airportDirection === 'departure' ? 'To the airport' : 'From the airport'}\nSuitcases: ${data.suitcases}\nCarry-on bags: ${data.carryOn}${data.airportRequirements?.trim() ? `\nSpecial requirements: ${data.airportRequirements.trim()}` : ''}` : '', flightText.trim()].filter(Boolean).join('\n\n') });
+    setTrip({ ...data, service, journey, fareEstimate: fareTotal, returnRouteMetrics, returnWaitingMinutes, legs: reviewLegs.map(leg => ({ ...leg, pickup: leg.pickup.trim(), dropoff: leg.dropoff.trim() })), attachment, flightText: [airportOnly ? `Airport transfer: ${legs[0].airportDirection === 'departure' ? 'To the airport' : 'From the airport'}\nSuitcases: ${data.suitcases}\nCarry-on bags: ${data.carryOn}${data.airportRequirements?.trim() ? `\nSpecial requirements: ${data.airportRequirements.trim()}` : ''}` : '', flightText.trim()].filter(Boolean).join('\n\n') });
     submissionKey.current = null; setSubmitError('');
     setStep('details');
   }
