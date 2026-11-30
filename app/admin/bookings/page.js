@@ -47,7 +47,7 @@ export default async function BookingsPage() {
               <td role="cell" data-label="Vehicle" className={styles.half}>{booking.vehicle_name || 'Any vehicle'}</td>
               <td role="cell" data-label="Driver & notification"><BookingDriverActions booking={booking} drivers={drivers} vehicles={vehicles} /></td>
               <td role="cell" data-label="Status" className={styles.half}><span className={`quote-status status-${booking.status}`}>{booking.status}</span></td>
-              <td role="cell" data-label="Total" className={`booking-total ${styles.half}`}>{new Intl.NumberFormat('en-AU', { style: 'currency', currency: booking.currency, currencyDisplay: 'code' }).format(Number(booking.total_amount))}</td>
+              <td role="cell" data-label="Total" className={`booking-total ${styles.half}`}>{new Intl.NumberFormat('en-AU', { style: 'currency', currency: booking.currency, currencyDisplay: 'code' }).format(Number(booking.total_amount))}<small>{booking.payment_status === 'paid' ? 'Paid (Stripe sandbox)' : 'Unpaid'}</small></td>
             </tr>)}</tbody>
           </table>
         </div>}

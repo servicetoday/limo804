@@ -11,7 +11,8 @@
     "db:check-release": "node scripts/check-release-databases.js",
     "db:migrate:quote-estimate": "node scripts/setup-quote-request-estimate.mjs",
     "db:seed": "node scripts/seed-fleet.mjs",
-    "db:migrate": "node scripts/setup-quotes.mjs && node scripts/setup-quote-emails.mjs && node scripts/setup-quote-offers.mjs && node scripts/setup-drivers.mjs && node scripts/setup-driver-assignments.mjs && node scripts/setup-driver-unassignments.mjs && node scripts/setup-driver-registration.mjs && node scripts/setup-driver-email-recipients.mjs && node scripts/setup-quote-request-estimate.mjs && node scripts/setup-fleet-images.mjs"
+    "db:migrate": "node scripts/setup-quotes.mjs && node scripts/setup-quote-emails.mjs && node scripts/setup-quote-offers.mjs && node scripts/setup-drivers.mjs && node scripts/setup-driver-assignments.mjs && node scripts/setup-driver-unassignments.mjs && node scripts/setup-driver-registration.mjs && node scripts/setup-driver-email-recipients.mjs && node scripts/setup-quote-request-estimate.mjs && node scripts/setup-fleet-images.mjs && npm run db:migrate:stripe",
+    "db:migrate:stripe": "node scripts/setup-stripe-payments.mjs"
   },
   "repository": {
     "type": "git",
@@ -34,6 +35,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "server-only": "^0.0.1",
+    "stripe": "^23.2.0",
     "vercel": "^68.0.0"
   },
   "devDependencies": {

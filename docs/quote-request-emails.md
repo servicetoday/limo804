@@ -10,8 +10,9 @@ After entering contact details, customers send the request without a review
 modal and immediately see the saved quote. Automatic customer emails (when
 `MAILTRAP_AUTO_SEND=true`) contain the price and private acceptance link. The
 customer chooses **Accept quote & book** once to create the booking and open
-the existing payment page. Online payment integration remains unavailable;
-the payment page provides the contact details for arranging payment.
+the payment page. Stripe sandbox checkout collects a test payment using the
+accepted amount. See [Stripe sandbox setup](stripe-sandbox.md) for deployment,
+webhook and testing details.
 
 Private request links open the latest active or accepted offer. Acceptance
 still checks expiry, superseded prices and past pickup times, and repeat
