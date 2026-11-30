@@ -181,7 +181,7 @@ For a quote with a linked booking, the admin email panel also offers **Send book
 Open a submitted quote in `/admin/quotes/:id`. The **Set price & email customer** panel has an AUD amount input and customer email field:
 
 1. Enter the final quoted total and check the recipient.
-2. Choose **Save price & send quote**. This saves the price, sets the quote to Quoted and sends a priced email with a **View quote & confirm booking** button.
+2. Choose **Save price & send quote**. This saves the price, sets the quote to Quoted and sends a priced email with a **Accept Quote & Book** button.
 3. The customer opens a private page showing the price, journeys, ordered stops, pickup times, passenger count and vehicle preference.
 4. Opening the page does not accept anything. The customer must check the acceptance box and click **Confirm booking**.
 5. One database transaction records customer acceptance, creates a confirmed booking at the server-stored amount and updates the quote/audit trail. No payment is taken or vehicle assigned. A booking email is attempted after the transaction commits.
@@ -190,7 +190,7 @@ Use **Save price & preview customer page** to prepare a priced quote without sen
 
 `quote_offers` stores the quoted amount, recipient, expiry, random nonce and eventual booking relationship. Links are signed using `CUSTOMER_QUOTE_SECRET` if configured, otherwise `ADMIN_SESSION_SECRET`. They expire seven days after preparation. Do not share customer quote links; they grant access to the limited customer view. Internal history, private attachments and complete customer records are not exposed by that page. GET requests never mutate the quote, so email-link scanners cannot accept it.
 
-Customer **View quote & confirm booking** links always use `https://limo804.com.au/quote/view/:token`, including emails sent from local development. `PUBLIC_APP_URL` and request hosts do not change the customer link destination. The live site must use the same quote database and signing secret to open these private links.
+Customer **Accept Quote & Book** links always use `https://limo804.com.au/quote/view/:token`, including emails sent from local development. `PUBLIC_APP_URL` and request hosts do not change the customer link destination. The live site must use the same quote database and signing secret to open these private links.
 
 - `POST /api/admin/quotes/:id/offer`: authenticated price preparation and optional email. JSON fields: `amount`, optional `recipient`, and optional `sendEmail` (defaults to true).
 - `/quote/view/:token`: signed, unindexed customer view; a seven-day link.
@@ -238,3 +238,9 @@ New bookings use `B-YYYYMMDD-NNNN`, for example `B-20261126-1234`. The date uses
 Run `node scripts/setup-driver-email-recipients.mjs` (also included in `npm run db:migrate`) before deploying driver email routing changes. Migration `009_driver_email_recipients` adds `bookings.unassigned_driver_email` to preserve removal notification recipients. Missing profile emails produce a visible notification error while the assignment and SMS remain saved. Previous deliveries to the admin address do not suppress delivery to the actual driver: Save assignment again or use Email driver after deployment.
 
 Driver assignment emails include a **View booking details** button and a plain-text private URL using the same signed booking-link mechanism as SMS. This applies to automatic assignment emails and manual **Email driver** resends. Unassignment emails do not include a booking access link.
+
+### Customer payment page
+
+Priced quote emails include the quoted total and an **Accept Quote & Book** link to the private quote review. After accepting the price and choosing **Continue to payment**, the existing acceptance API creates a confirmed booking and opens `/quote/view/:token/payment`. Acceptance confirms the booking separately from payment; it does not mark it as paid. Previously accepted quotes also provide a link to payment.
+
+The responsive payment page loads the accepted amount and booking reference on the server. It currently shows online payment as unavailable and provides a contact number; it does not collect card details or initiate a charge. Stripe integration is still required: create Checkout sessions on the server from the accepted offer, store payment/session status, and verify signed Stripe webhooks before recording payment. Do not trust prices or payment success flags supplied by the browser.

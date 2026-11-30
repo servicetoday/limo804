@@ -41,6 +41,9 @@ test('priced email contains the amount, expiry and a safely escaped review butto
   const email = pricedQuoteEmailContent(quote, offer);
   assert.ok(email.subject.includes('AUD 150.00'));
   assert.ok(email.text.includes(offer.url));
-  assert.ok(email.html.includes('View quote &amp; confirm booking'));
+  assert.ok(email.html.includes('AUD 150.00'));
+  assert.ok(email.text.includes('Accept Quote & Book'));
+  assert.ok(email.text.includes('Continue to payment'));
+  assert.ok(email.html.includes('Accept Quote &amp; Book'));
   assert.ok(email.text.includes('Opening the link does not confirm'));
 });
