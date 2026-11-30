@@ -38,7 +38,7 @@ export default async function QuotePage({ searchParams }) {
       <section className="booking-workspace" aria-labelledby="trip-heading">
         <h2 id="trip-heading" className="sr-only">Plan your journey</h2>
         <QuoteForm initialVehicle={vehicle} selectedFleet={selectedFleet} vehicles={vehicles} />
-        <p className="quote-help"><ShieldCheck size={16} /> Your request is reviewed by our team. No payment required.</p>
+        <p className="quote-help"><ShieldCheck size={16} /> See your quote, accept it and continue to booking and payment.</p>
       </section>
     </main>
     <footer className="footer"><Logo /><p>Chauffeur & limousine services · Sydney, Australia</p><span>© {new Date().getFullYear()} LIMO804. All rights reserved.</span></footer>

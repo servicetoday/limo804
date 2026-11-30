@@ -35,7 +35,7 @@ test('customer quote email links always use the live domain regardless of enviro
   }
 });
 
-test('priced email contains the amount, expiry and a safely escaped review button', () => {
+test('priced email contains the amount, expiry and a safely escaped acceptance button', () => {
   const quote = { reference: 'q-23112026-AB12', customer_reference: 'DUMMY-TEST', quoted_total: '150.00', currency: 'AUD', journeys: [] };
   const offer = { amount: '150.00', currency: 'AUD', expires_at: '2026-11-30 00:00:00', url: 'https://example.com/quote/view/1.safe' };
   const email = pricedQuoteEmailContent(quote, offer);
@@ -43,7 +43,8 @@ test('priced email contains the amount, expiry and a safely escaped review butto
   assert.ok(email.text.includes(offer.url));
   assert.ok(email.html.includes('AUD 150.00'));
   assert.ok(email.text.includes('Accept Quote & Book'));
-  assert.ok(email.text.includes('Continue to payment'));
+  assert.match(email.text, /Accept quote & book.*create your booking and continue to payment/);
+  assert.doesNotMatch(email.text, /pending review|after review|subject to final pricing/);
   assert.ok(email.html.includes('Accept Quote &amp; Book'));
   assert.ok(email.text.includes('Opening the link does not confirm'));
 });

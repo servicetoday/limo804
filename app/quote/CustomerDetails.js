@@ -6,7 +6,7 @@ import { validateCustomer } from './customer';
 
 const initialDetails = { firstName: '', lastName: '', countryCode: '+61', mobile: '', email: '', someoneElse: false, bookerName: '', bookerEmail: '', signName: '', chauffeurNote: '', reference: '', voucher: '' };
 
-export default function CustomerDetails({ active, onBack, onComplete }) {
+export default function CustomerDetails({ active, onBack, onComplete, busy = false, error = '' }) {
   const [details, setDetails] = useState(initialDetails);
   const [expanded, setExpanded] = useState({});
   const headingRef = useRef(null);
@@ -14,6 +14,7 @@ export default function CustomerDetails({ active, onBack, onComplete }) {
   function update(name, value) { setDetails(current => ({ ...current, [name]: value })); }
   function submit(event) {
     event.preventDefault();
+    if (busy) return;
     const form = event.currentTarget;
     for (const field of form.elements) field.setCustomValidity?.('');
     const error = validateCustomer(details);
@@ -42,8 +43,9 @@ export default function CustomerDetails({ active, onBack, onComplete }) {
       <div className="customer-extras"><h3>Anything else? <span>Optional</span></h3><label className="customer-field sign-field"><span>Name on the pick-up sign</span><input name="signName" value={details.signName} onChange={e => update('signName', e.target.value)} maxLength={100} autoComplete="off" aria-describedby="sign-help" /></label><p id="sign-help">Add the name you’d like on your chauffeur’s pick-up sign.</p>
         <div className="customer-accordions">{[{ name: 'chauffeurNote', label: 'Note for your chauffeur', multiline: true }, { name: 'reference', label: 'Reference' }, { name: 'voucher', label: 'Voucher or discount code' }].map(({ name, label, multiline }) => <div className="customer-accordion" key={name}><button type="button" aria-expanded={!!expanded[name]} aria-controls={`customer-${name}`} onClick={() => setExpanded(current => ({ ...current, [name]: !current[name] }))}><span>{label}{details[name].trim() && <small>Added</small>}</span><span className="accordion-symbol">{expanded[name] ? <Minus size={13} /> : <Plus size={13} />}</span></button><div id={`customer-${name}`} hidden={!expanded[name]} className="customer-accordion-content"><label><span className="sr-only">{label}</span>{multiline ? <textarea name={name} value={details[name]} onChange={e => update(name, e.target.value)} maxLength={1000} rows={3} placeholder="Anything your chauffeur should know?" /> : <input name={name} value={details[name]} onChange={e => update(name, e.target.value)} maxLength={100} placeholder={label} />}</label>{name === 'voucher' && <p>Any discount is subject to confirmation by our team.</p>}</div></div>)}</div>
       </div>
-      <div className="customer-actions"><button type="button" className="back-to-trip" onClick={onBack}><ArrowLeft size={17} />Back to trip</button><button type="submit" className="gold-button">Continue to review <ArrowRight size={17} /></button></div>
-      <p className="customer-local-note">Your details are sent only when you choose Send quote request on the final review.</p>
+      {error && <p className="admin-error" role="alert">{error}</p>}
+      <div className="customer-actions"><button disabled={busy} type="button" className="back-to-trip" onClick={onBack}><ArrowLeft size={17} />Back to trip</button><button type="submit" className="gold-button" disabled={busy}>{busy ? 'Sending...' : 'Send quote request'} <ArrowRight size={17} /></button></div>
+      <p className="customer-local-note">Send your details to see your quote, accept it and continue to booking and payment.</p>
     </form>
   </section>;
 }

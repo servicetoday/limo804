@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { customerQuoteRequest } from '../../../../lib/quote-request';
 import { estimatedPrice } from '../../../../lib/quote-estimate.js';
 import Logo from '../../../components/Logo';
@@ -13,6 +13,7 @@ export default async function QuoteRequestPage({ params }) {
   try { quote = await customerQuoteRequest(token); }
   catch (error) { if (error.status === 404) notFound(); throw error; }
   if (!quote) notFound();
+  if (quote.customer_offer) redirect(new URL(quote.customer_offer.url).pathname);
   const estimate = estimatedPrice(quote);
   return <><header className="site-header"><div className="header-inner quote-header"><Logo /><Link className="quote-home-link" href="/">Home</Link></div></header>
     <main className="customer-quote-page"><div className="customer-quote-intro"><p className="eyebrow">Your Limo804 journey</p><h1>Your quote request.</h1><p>{quote.reference}</p></div>

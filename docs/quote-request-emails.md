@@ -1,28 +1,26 @@
-# Quote request acknowledgement
+# Formula quotes and customer acceptance
 
-New transfer requests preserve a fare estimate separately from `quoted_total`.
-The backend recomputes it with the existing fare rules using the submitted route
-snapshots, including each return/multi-trip leg and planned waiting. Browser
-totals are ignored. Route snapshots are estimates, not provider-verified final
-prices. Missing or stale route snapshots leave the request unpriced. Hourly
-requests remain subject to manual pricing.
+New transfer requests recompute the price with the existing fare rules using
+submitted route snapshots, including every return/multi-trip leg and planned
+waiting. Browser totals are ignored. The calculated total becomes the quoted
+price automatically, with a private seven-day acceptance offer created in the
+same transaction. No staff price or vehicle review is required.
 
-The first acknowledgement includes the estimated total, any unpriced-toll
-warning, and a private **View your quote request** link. The view link is signed
-against the saved request identity, uses the live Limo804 domain, and grants no
-booking or payment authority. The request page uses the existing quote design
-and is excluded from indexing and caching. Final price approval and the
-existing **Accept Quote & Book** link remain separate.
+After entering contact details, customers send the request without a review
+modal and immediately see the saved quote. Automatic customer emails (when
+`MAILTRAP_AUTO_SEND=true`) contain the price and private acceptance link. The
+customer chooses **Accept quote & book** once to create the booking and open
+the existing payment page. Online payment integration remains unavailable;
+the payment page provides the contact details for arranging payment.
 
-```mermaid
-flowchart TD
-    A[Customer submits journey] --> B[Save request and estimate]
-    B --> C[Email estimate and private request link]
-    C --> D[Customer views saved request]
-    B --> E[Team reviews price and availability]
-    E --> F[Email final price and acceptance link]
-    F --> G[Customer accepts and continues to payment]
-```
+Private request links open the latest active or accepted offer. Acceptance
+still checks expiry, superseded prices and past pickup times, and repeat
+acceptance returns the same booking. Vehicle and chauffeur assignment are
+handled separately after booking.
+
+Missing or stale route snapshots remain unpriced. Hourly requests have no
+formula price and retain the existing enquiry flow. Existing unpriced requests
+are not automatically repriced or emailed. No customer email is sent by tests.
 
 ## Release
 
@@ -39,6 +37,4 @@ check blocks rollout until the column is present. Do not run all migrations to
 work around a failed check. Validate local staging, then hosted staging before
 production promotion.
 
-Existing requests have no historical estimate to recover. They show pending
-review until the team records a price. Previously sent acknowledgement emails
-are not resent automatically. No customer email is sent by the tests.
+Previously sent acknowledgement emails are not resent automatically.

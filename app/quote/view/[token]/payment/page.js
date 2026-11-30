@@ -32,8 +32,8 @@ export default async function QuotePaymentPage({ params }) {
           <p id="payment-help" className={styles.help}>Online payments are currently unavailable. No payment has been collected on this page.</p>
           <a className={styles.contact} href="tel:0416934865"><Phone size={17} />Arrange payment · 0416 934 865</a>
         </> : <>
-          <h2 id="payment-heading">{quote.state === 'active' ? 'Review and accept your quote first.' : quote.state === 'expired' ? 'This quote has expired.' : 'Payment is unavailable for this quote.'}</h2>
-          <p>Please review your latest quote before continuing, or contact our team for help.</p>
+          <h2 id="payment-heading">{quote.state === 'active' ? 'Accept your quote to book first.' : quote.state === 'expired' ? 'This quote has expired.' : 'Payment is unavailable for this quote.'}</h2>
+          <p>Open your latest quote and choose Accept quote & book to continue, or contact our team for help.</p>
           <Link className="gold-button" href={reviewUrl}>View your quote</Link>
         </>}
       </section>

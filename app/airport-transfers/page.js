@@ -39,12 +39,12 @@ export default function AirportTransfersPage() {
         <div className="airport-service-details">
           <article><Plane size={24} /><div><h3>Arrivals &amp; departures</h3><p>Choose Sydney Airport T1 International, T2 Domestic, T3 Domestic or Western Sydney International Airport, and share your flight number so our team can plan your transfer.</p></div></article>
           <article><Luggage size={24} /><div><h3>Room for your journey</h3><p>Tell us about your passengers, suitcases, child seats and oversized items so we can confirm a suitable vehicle.</p></div></article>
-          <article><UserRound size={24} /><div><h3>Every detail, taken care of</h3><p>Our team reviews your request and confirms the price, vehicle availability and pick-up arrangements with you.</p></div></article>
+          <article><UserRound size={24} /><div><h3>Every detail, taken care of</h3><p>View your quote, accept it and continue to booking and payment. Our team will arrange your vehicle and chauffeur.</p></div></article>
         </div>
       </section>
       <section id="airport-quote" className="modern-quote airport-quote-section" aria-labelledby="airport-quote-heading">
         <div className="booking-page"><div className="quote-intro"><p className="eyebrow">Let’s arrange your airport ride</p><h2 id="airport-quote-heading">Get your airport transfer quote.</h2><p>Share your travel details. We’ll take care of the rest.</p></div>
-          <div className="booking-workspace"><QuoteForm airportOnly /><p className="quote-help"><ShieldCheck size={16} />Your request is reviewed by our team. No payment required.</p></div>
+          <div className="booking-workspace"><QuoteForm airportOnly /><p className="quote-help"><ShieldCheck size={16} />See your quote, accept it and continue to booking and payment.</p></div>
         </div>
       </section>
       <section className="contact-section"><div><p className="eyebrow">Every detail. Taken care of.</p><h2>Prefer to talk through your transfer?</h2><p>Call our team to discuss your flight and travel needs.</p></div><a href="tel:0416934865" className="gold-button"><Phone size={20} />0416 934 865</a></section>

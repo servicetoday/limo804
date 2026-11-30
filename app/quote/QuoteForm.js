@@ -7,7 +7,6 @@ import JourneyMap from './JourneyMap';
 import FareEstimate from './FareEstimate';
 import { journeyFare, totalFares } from '../../lib/fare';
 import CustomerDetails from './CustomerDetails';
-import styles from './QuoteReview.module.css';
 import Link from 'next/link';
 import { isAirportPickup, validateJourneys } from './booking';
 import { ArrowRight, ArrowRightLeft, Camera, CarFront, Check, Clock3, FileText, Phone, Plus, Route, Upload, X } from 'lucide-react';
@@ -45,23 +44,10 @@ export default function QuoteForm({ initialVehicle = '', selectedFleet = null, v
   const [receipt, setReceipt] = useState(null);
   const attachmentFile = useRef(null);
   const submissionKey = useRef(null);
-  const dialogRef = useRef(null);
   const fileRef = useRef(null);
   const cameraRef = useRef(null);
-  const lastFocus = useRef(null);
 
   useEffect(() => { setToday(localDate(new Date())); }, []);
-  useEffect(() => {
-    if (!trip || step !== 'review' || receipt) return;
-    lastFocus.current = document.activeElement;
-    dialogRef.current?.showModal();
-    document.body.style.overflow = 'hidden';
-    return () => {
-      dialogRef.current?.close();
-      document.body.style.overflow = '';
-      lastFocus.current?.focus();
-    };
-  }, [trip, step, receipt]);
 
   function chooseFile(event) {
     const file = event.target.files?.[0];
@@ -122,17 +108,19 @@ export default function QuoteForm({ initialVehicle = '', selectedFleet = null, v
     setStep('details');
   }
 
-  async function sendQuote() {
-    if (submitting || !trip || !customer) return;
+  async function sendQuote(details) {
+    if (submitting || !trip) return;
+    setCustomer(details);
     setSubmitting(true); setSubmitError('');
     if (!submissionKey.current) submissionKey.current = crypto.randomUUID();
     try {
       const body = new FormData();
-      body.set('payload', JSON.stringify({ submissionKey: submissionKey.current, trip, customer }));
+      body.set('payload', JSON.stringify({ submissionKey: submissionKey.current, trip, customer: details }));
       if (attachmentFile.current) body.set('attachment', attachmentFile.current);
       const response = await fetch('/api/quotes', { method: 'POST', body });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Could not save your quote request.');
+      if (result.requestUrl) { window.location.assign(result.requestUrl); return; }
       setReceipt(result);
       requestAnimationFrame(() => { document.getElementById('quote-saved-heading')?.focus(); document.getElementById('quote-saved-heading')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
     } catch (error) { setSubmitError(error.message || 'Please try again. Your details are still here.'); }
@@ -144,7 +132,7 @@ export default function QuoteForm({ initialVehicle = '', selectedFleet = null, v
     requestAnimationFrame(() => document.getElementById('review-trip-button')?.focus());
   }
 
-  if (receipt) return <section className="customer-card quote-saved-card"><span className="summary-icon"><Check size={26} /></span><p className="eyebrow">Request received</p><h2 id="quote-saved-heading" tabIndex={-1}>Thank you, {customer.firstName}.</h2><p>Your quote request has been saved. Our team can now review your journey and contact details.</p><div className="quote-reference"><span>Your quote reference</span><strong>{receipt.reference}</strong></div><p>Keep this reference for any enquiries. This is a quote request, not a confirmed booking.</p><div className="customer-actions"><Link className="gold-button" href="/">Back to home</Link><a className="back-to-trip" href="tel:0416934865"><Phone size={17} />Call our team</a></div></section>;
+  if (receipt) return <section className="customer-card quote-saved-card"><span className="summary-icon"><Check size={26} /></span><p className="eyebrow">Request received</p><h2 id="quote-saved-heading" tabIndex={-1}>Thank you, {customer.firstName}.</h2><p>Your quote request has been saved. You can view your quote and accept it to continue to booking and payment.</p><div className="quote-reference"><span>Your quote reference</span><strong>{receipt.reference}</strong></div><p>Keep this reference for any enquiries. This is a quote request, not a confirmed booking.</p><div className="customer-actions"><Link className="gold-button" href="/">Back to home</Link><a className="back-to-trip" href="tel:0416934865"><Phone size={17} />Call our team</a></div></section>;
 
   return <>
     <nav className="booking-progress" aria-label="Booking progress"><button type="button" onClick={backToTrip} aria-current={step === 'journey' ? 'step' : undefined}><span>1</span>Your trip</button><span className="progress-line" /><span className={step !== 'journey' ? 'current' : ''} aria-current={step !== 'journey' ? 'step' : undefined}><span>2</span>Customer details</span></nav>
@@ -187,13 +175,7 @@ export default function QuoteForm({ initialVehicle = '', selectedFleet = null, v
     </form>
     </div>
     <div hidden={step === 'journey'}>
-      {trip && <CustomerDetails active={step === 'details'} onBack={backToTrip} onComplete={details => { setCustomer(details); submissionKey.current = null; setSubmitError(''); setStep('review'); }} />}
+      {trip && <CustomerDetails active={step === 'details'} busy={submitting} error={submitError} onBack={backToTrip} onComplete={sendQuote} />}
     </div>
-
-    <dialog ref={dialogRef} className={`detail-dialog ${styles.dialog}`} aria-labelledby="dialog-title" aria-describedby="dialog-description" onCancel={event => { if (submitting) event.preventDefault(); else setStep('details'); }} onClick={e => { if (e.target === e.currentTarget && !submitting) setStep('details'); }}>
-      <div className={`dialog-body ${styles.body}`}><button type="button" className={`dialog-close ${styles.close}`} disabled={submitting} onClick={() => setStep('details')} aria-label="Close dialog"><X /></button>
-        {trip && <><header className={styles.header}><span className="summary-icon" aria-hidden="true"><Check size={25} /></span><p className="eyebrow">Your journey, your way</p><h2 id="dialog-title" tabIndex={-1} autoFocus>Let’s arrange your ride.</h2><p id="dialog-description">Check your journey and contact details, then send your quote request to our team.</p></header><div className={styles.content}><dl className="trip-summary">{trip.vehiclePreference && <div><dt>Vehicle preference</dt><dd>{trip.fleetName || (trip.vehiclePreference === 'sedan' ? 'Sedans' : 'Luxury SUVs')}</dd></div>}<div><dt>Service</dt><dd>{trip.service === 'hourly' ? `By the hour · ${trip.hours} hours` : { 'one-way': 'One way', return: 'Return', 'multi-trip': 'Multi-trip' }[trip.journey]}</dd></div>{trip.legs.map((leg, index) => <div className="summary-leg" key={leg.id}>{trip.legs.length > 1 && <h3>Trip {index + 1}</h3>}<div><dt>Pick-up</dt><dd>{leg.pickup}</dd></div>{leg.stops.map((stop, stopIndex) => <div key={stop.id}><dt>Stop {stopIndex + 1}</dt><dd>{stop.location}</dd></div>)}{trip.service !== 'hourly' && <div><dt>Drop-off</dt><dd>{leg.dropoff}</dd></div>}{leg.flightNumber && <div><dt>{airportOnly && leg.airportDirection === 'departure' ? 'Departing flight' : 'Arriving flight'}</dt><dd>{leg.flightNumber}</dd></div>}<div><dt>Date & time</dt><dd>{leg.flightScheduled ? 'Set by your flight (to be confirmed)' : new Date(`${leg.date}T${leg.time}`).toLocaleString('en-AU', { dateStyle: 'medium', timeStyle: 'short' })}</dd></div><div><dt>Passengers</dt><dd>{leg.passengers}</dd></div>{Number(leg.waitingMinutes) > 0 && <div><dt>Planned waiting</dt><dd>{leg.waitingMinutes} minutes</dd></div>}</div>)}{trip.returnDate && <div><dt>Return</dt><dd>{new Date(`${trip.returnDate}T${trip.returnTime}`).toLocaleString('en-AU', { dateStyle: 'medium', timeStyle: 'short' })}<small className="return-route-summary">{[trip.legs[0].dropoff, ...[...trip.legs[0].stops].reverse().map(stop => stop.location), trip.legs[0].pickup].join(' / ')}</small>{Number(trip.returnWaitingMinutes) > 0 && <small className="return-route-summary">Planned waiting: {trip.returnWaitingMinutes} minutes</small>}</dd></div>}{trip.attachment && <div><dt>Flight reference</dt><dd>{trip.attachment.name} (will be attached)</dd></div>}{trip.flightText && <div><dt>Flight details</dt><dd className="flight-summary-text">{trip.flightText}</dd></div>}</dl>{!airportOnly && trip.service === 'transfer' && <FareEstimate fare={trip.fareEstimate} total />}{customer && <><h3 className="customer-review-title">Passenger details</h3><dl className="trip-summary customer-review"><div><dt>Name</dt><dd>{customer.firstName} {customer.lastName}</dd></div><div><dt>Mobile</dt><dd>{customer.countryCode} {customer.mobile}</dd></div><div><dt>Email</dt><dd>{customer.email}</dd></div>{customer.someoneElse && <><div><dt>Booked by</dt><dd>{customer.bookerName}</dd></div><div><dt>Contact email</dt><dd>{customer.bookerEmail}</dd></div></>}{[['signName', 'Pick-up sign'], ['chauffeurNote', 'Chauffeur note'], ['reference', 'Reference'], ['voucher', 'Voucher (unverified)']].map(([key, label]) => customer[key] ? <div key={key}><dt>{label}</dt><dd className="customer-review-text">{customer[key]}</dd></div> : null)}</dl></>}</div><footer className={styles.footer}>{submitError && <p className="admin-error" role="alert">{submitError}</p>}<button type="button" className="gold-button send-quote-button" disabled={submitting} onClick={sendQuote}>{submitting ? 'Saving your request?' : 'Send quote request'}</button><p className="dialog-note">Sending saves your details and any attached itinerary for our team to review. Your quote is subject to availability and pricing; this does not confirm a booking.</p></footer></>}
-      </div>
-    </dialog>
   </>;
 }
