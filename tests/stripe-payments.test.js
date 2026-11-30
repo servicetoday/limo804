@@ -4,7 +4,7 @@ import { registerHooks } from 'node:module';
 import Stripe from 'stripe';
 import { offerToken } from '../lib/quote-offer-token.js';
 
-let context, payment, session, creates, updates, apiFailure;
+let context, payment, session, creates, updates, apiFailure, receiptNotifications, receiptFailure;
 const token = offerToken({ id: 10, nonce: 'a'.repeat(64) }, 'payment-test');
 const stripe = { checkout: { sessions: {
   retrieve: async () => { if (apiFailure) throw new Error('Stripe unavailable'); return structuredClone(session); },
@@ -17,6 +17,7 @@ const stripe = { checkout: { sessions: {
 } } };
 registerHooks({ resolve(specifier, parent, next) {
   if (specifier === 'server-only') return { url: 'data:text/javascript,export {}', shortCircuit: true };
+  if (parent.parentURL?.endsWith('/lib/booking-payments.js') && specifier === './payment-notifications') return { url: 'data:text/javascript,export const notifyPaidBooking = (...args) => globalThis.paidNotification(...args);', shortCircuit: true };
   if (parent.parentURL?.endsWith('/lib/booking-payments.js') && specifier === './stripe') return { url: 'data:text/javascript,export const stripeSandbox = () => globalThis.paymentStripe; export const stripeReturnUrl = () => "http://localhost:3000/quote/view/test/payment";', shortCircuit: true };
   try { return next(specifier, parent); }
   catch (error) {
@@ -35,6 +36,7 @@ const c = {
     throw new Error(`Unexpected query: ${sql}`);
   },
 };
+globalThis.paidNotification = async id => { receiptNotifications.push(id); if (receiptFailure) throw new Error('Receipt delivery failed'); };
 globalThis.paymentStripe = stripe;
 globalThis.limoDb = { execute: (...args) => c.execute(...args), getConnection: async () => c };
 const { createBookingCheckout, recordStripePayment, bookingPayment, paymentCents, validatePaidSession } = await import('../lib/booking-payments.js');
@@ -46,9 +48,9 @@ test.beforeEach(() => {
   process.env.STRIPE_SECRET_KEY = 'sk_test_fixture';
   process.env.STRIPE_WEBHOOK_SECRET = 'whsec_fixture';
   context = { id: 10, nonce: 'a'.repeat(64), booking_id: 20, quote_id: 54, status: 'accepted', amount: '80.00', currency: 'AUD', booking_amount: '80.00', booking_currency: 'AUD', booking_reference: 'B-TEST', booking_status: 'confirmed' };
-  payment = session = null; creates = []; updates = 0; apiFailure = false;
+  payment = session = null; creates = []; updates = 0; receiptNotifications = []; receiptFailure = false; apiFailure = false;
 });
-test.after(() => { process.env = savedEnv; delete globalThis.limoDb; delete globalThis.paymentStripe; });
+test.after(() => { process.env = savedEnv; delete globalThis.limoDb; delete globalThis.paymentStripe; delete globalThis.paidNotification; });
 
 test('checkout uses stored cents and reuses its open session on repeat/cancel', async () => {
   const first = await createBookingCheckout(token);
@@ -76,6 +78,7 @@ test('unpaid completion cannot mark paid or create a second charge', async () =>
   await assert.rejects(createBookingCheckout(token), /processing/);
   assert.equal(payment.status, 'pending');
   assert.equal(creates.length, 1);
+  assert.equal(receiptNotifications.length, 0);
 });
 
 test('verified payment is recorded once and prevents another checkout', async () => {
@@ -86,6 +89,26 @@ test('verified payment is recorded once and prevents another checkout', async ()
   assert.equal(updates, 1);
   assert.deepEqual(await createBookingCheckout(token), { paid: true });
   assert.equal(creates.length, 1);
+  assert.ok(receiptNotifications.every(id => id === 20));
+  assert.ok(receiptNotifications.length > 0);
+});
+
+test('receipt delivery failure keeps payment paid and lets Stripe retry notification', async () => {
+  await createBookingCheckout(token);
+  Object.assign(session, { status: 'complete', payment_status: 'paid' });
+  receiptFailure = true;
+  await assert.rejects(recordStripePayment(session.id), /Receipt delivery failed/);
+  assert.equal(payment.status, 'paid'); assert.equal(updates, 1);
+  receiptFailure = false;
+  assert.equal(await recordStripePayment(session.id), true);
+  assert.equal(updates, 1); assert.equal(receiptNotifications.length, 2);
+});
+
+test('receipt delivery errors do not hide verified payment on the return page', async () => {
+  await createBookingCheckout(token);
+  Object.assign(session, { status: 'complete', payment_status: 'paid' });
+  receiptFailure = true;
+  assert.equal((await bookingPayment(token, true)).paid, true);
 });
 
 test('return page reconciles only its saved session with Stripe', async () => {

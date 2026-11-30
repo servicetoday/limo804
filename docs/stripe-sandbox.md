@@ -67,6 +67,33 @@ remain accessible after the original quote's acceptance expiry.
 Payment status is separate from booking/driver status. Refund and dispute
 management are not implemented in this sandbox integration.
 
+## Payment receipts and confirmation
+
+After Stripe verifies a paid Checkout Session and the payment record commits,
+the application sends one combined payment receipt and booking confirmation.
+Email is used whenever the customer has an email address. Otherwise the
+customer receives an SMS with the private receipt link. Providing both contact
+methods sends email only. Earlier booking messages use a separate delivery
+record, so they do not suppress the receipt.
+
+The signed `/quote/view/[token]/receipt` page shows the recorded amount paid,
+receipt number, payment date in Sydney time, transaction reference, booking
+status and full journey details. It supports printing or saving as PDF through
+the browser. Unpaid bookings and invalid tokens cannot open a receipt. Accepted
+booking links remain valid for receipts after quote acceptance expiry.
+
+Duplicate Stripe callbacks and return-page visits reuse the existing email or
+SMS delivery record. Notification failure never reverts payment. A failed
+webhook notification returns an error so Stripe can retry; return-page checks
+still show the verified payment and receipt even if messaging is unavailable.
+Uncertain provider outcomes require checking the delivery provider before
+resending, to avoid duplicate receipts. No message is generated for an unpaid,
+failed, forged or merely redirected checkout.
+
+All receipts and messages currently identify Stripe sandbox payments; they
+are test receipts and no real money is charged. No new database migration is
+needed beyond the existing booking payment, email and customer SMS tables.
+
 ## Verification
 
 ```sh

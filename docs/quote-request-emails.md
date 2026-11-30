@@ -49,3 +49,7 @@ does not trigger SMS when an email is present. Synthetic fixtures are skipped.
 The `quote_sms` log prevents duplicate sends and records provider acceptance
 or uncertain delivery. Apply `npm run db:migrate:customer-sms` to each target
 database before deploying. Driver assignment SMS uses its existing workflow.
+
+After verified Stripe payment, the same email-first routing sends a combined
+payment receipt and booking confirmation. Phone-only customers receive an SMS
+link to the printable private receipt page. See [Stripe receipt workflow](stripe-sandbox.md#payment-receipts-and-confirmation).

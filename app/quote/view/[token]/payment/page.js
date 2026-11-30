@@ -35,6 +35,7 @@ export default async function QuotePaymentPage({ params, searchParams }) {
           <div className="customer-price"><div><span>Payment amount</span><strong>{quote.currency} {quote.amount}</strong></div></div>
           <dl className={styles.details}><div><dt>Booking reference</dt><dd>{quote.booking.reference}</dd></div><div><dt>Passenger</dt><dd>{quote.passengerName}</dd></div><div><dt>Vehicle preference</dt><dd>{quote.vehicleName}</dd></div></dl>
           <div className={styles.notice}><CreditCard size={24} aria-hidden="true" /><div><h2 id="payment-heading">{paid ? 'Sandbox payment successful' : 'Pay securely with Stripe'}</h2><p>{paid ? 'Your test payment has been received for this booking. No real money was charged.' : 'Your booking has been created. Continue to Stripe to pay the accepted quote amount.'}</p></div></div>
+          {paid && <Link className="gold-button" href={`/quote/view/${encodeURIComponent(token)}/receipt`}>View receipt &amp; booking confirmation</Link>}
           {paymentError ? <p className="admin-error" role="alert">{paymentError}</p> : !paid && <>
             {checkout === 'cancelled' && <p className={styles.help} role="status">Checkout was cancelled. You can return to Stripe whenever you are ready.</p>}
             {checkout === 'success' && <p className={styles.help} role="status">Your payment is still being checked. Refresh this page to check its status.</p>}

@@ -46,6 +46,19 @@ test('booking links go by email', async () => {
   assert.equal(smsCalls.length, 0);
 });
 
+test('receipt and confirmation use email only when both contacts are present', async () => {
+  assert.equal((await notifyCustomer(54, 'payment')).channel, 'email');
+  assert.deepEqual(emailCalls, [[54, 'alex@example.com', 'payment_receipt']]);
+  assert.equal(smsCalls.length, 0);
+});
+
+test('receipt and confirmation use SMS when no email is provided', async () => {
+  quote.customer_snapshot.email = '';
+  assert.equal((await notifyCustomer(54, 'payment')).channel, 'sms');
+  assert.equal(emailCalls.length, 0); assert.equal(smsCalls.length, 1);
+  assert.equal(smsCalls[0][1], 'payment');
+});
+
 test('manual quote sends use the email address and priced offer', async () => {
   await notifyCustomer(54, 'quote', { recipient: 'booker@example.com' });
   assert.deepEqual(emailCalls, [[54, 'booker@example.com', 'priced_quote', quote.customer_offer]]);
