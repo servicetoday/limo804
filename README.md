@@ -190,7 +190,7 @@ Use **Save price & preview customer page** to prepare a priced quote without sen
 
 `quote_offers` stores the quoted amount, recipient, expiry, random nonce and eventual booking relationship. Links are signed using `CUSTOMER_QUOTE_SECRET` if configured, otherwise `ADMIN_SESSION_SECRET`. They expire seven days after preparation. Do not share customer quote links; they grant access to the limited customer view. Internal history, private attachments and complete customer records are not exposed by that page. GET requests never mutate the quote, so email-link scanners cannot accept it.
 
-Set `PUBLIC_APP_URL` to the public HTTPS origin of the deployed application, for example `https://your-domain.example`. Local development uses `http://localhost:3000`. A localhost link only works on the machine hosting the app, so it is not suitable for customers on other devices. This setting also prevents the email URL from being derived from an untrusted request host.
+Customer **View quote & confirm booking** links always use `https://limo804.com.au/quote/view/:token`, including emails sent from local development. `PUBLIC_APP_URL` and request hosts do not change the customer link destination. The live site must use the same quote database and signing secret to open these private links.
 
 - `POST /api/admin/quotes/:id/offer`: authenticated price preparation and optional email. JSON fields: `amount`, optional `recipient`, and optional `sendEmail` (defaults to true).
 - `/quote/view/:token`: signed, unindexed customer view; a seven-day link.

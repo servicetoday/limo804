@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { offerToken, publicAppUrl, verifyOfferToken } from '../lib/quote-offer-token.js';
+import { offerToken, customerQuoteUrl, verifyOfferToken } from '../lib/quote-offer-token.js';
 import { pricedQuoteEmailContent } from '../lib/quote-email-template.js';
 
 test('private offer signatures bind the offer, nonce and secret', () => {
@@ -12,11 +12,29 @@ test('private offer signatures bind the offer, nonce and secret', () => {
   assert.equal(verifyOfferToken(token + '0', offer, 'secret-one'), false);
   assert.equal(verifyOfferToken('bad', offer, 'secret-one'), false);
 });
-test('customer links use an explicitly configured safe site origin', () => {
-  assert.equal(publicAppUrl('https://example.com/'), 'https://example.com');
-  assert.equal(publicAppUrl('http://localhost:3000'), 'http://localhost:3000');
-  for (const value of ['', 'javascript:alert(1)', 'http://example.com', 'https://user:pass@example.com', 'https://example.com/a', 'https://example.com/?redirect=bad']) assert.throws(() => publicAppUrl(value));
+test('customer quote email links always use the live domain regardless of environment origin', () => {
+  const previous = process.env.PUBLIC_APP_URL;
+  const offer = { id: 10, nonce: 'a'.repeat(64), amount: '150.00', currency: 'AUD', expires_at: '2030-01-01 00:00:00' };
+  const quote = { reference: 'q-test', customer_reference: 'DUMMY-TEST', journeys: [] };
+  try {
+    for (const origin of ['http://localhost:3000', 'http://localhost:3001', 'https://example.com', '', undefined]) {
+      if (origin === undefined) delete process.env.PUBLIC_APP_URL;
+      else process.env.PUBLIC_APP_URL = origin;
+      const url = customerQuoteUrl(offer, 'test-secret');
+      assert.equal(new URL(url).origin, 'https://limo804.com.au');
+      assert.equal(verifyOfferToken(new URL(url).pathname.split('/').at(-1), offer, 'test-secret'), true);
+      const email = pricedQuoteEmailContent(quote, { ...offer, url });
+      assert.ok(email.text.includes(url));
+      assert.ok(email.html.includes(`href="${url}"`));
+      assert.ok(!email.text.includes('localhost'));
+      assert.ok(!email.html.includes('localhost'));
+    }
+  } finally {
+    if (previous === undefined) delete process.env.PUBLIC_APP_URL;
+    else process.env.PUBLIC_APP_URL = previous;
+  }
 });
+
 test('priced email contains the amount, expiry and a safely escaped review button', () => {
   const quote = { reference: 'q-23112026-AB12', customer_reference: 'DUMMY-TEST', quoted_total: '150.00', currency: 'AUD', journeys: [] };
   const offer = { amount: '150.00', currency: 'AUD', expires_at: '2026-11-30 00:00:00', url: 'https://example.com/quote/view/1.safe' };
