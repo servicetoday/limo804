@@ -11,8 +11,9 @@
     "db:check-release": "node scripts/check-release-databases.js",
     "db:migrate:quote-estimate": "node scripts/setup-quote-request-estimate.mjs",
     "db:seed": "node scripts/seed-fleet.mjs",
-    "db:migrate": "node scripts/setup-quotes.mjs && node scripts/setup-quote-emails.mjs && node scripts/setup-quote-offers.mjs && node scripts/setup-drivers.mjs && node scripts/setup-driver-assignments.mjs && node scripts/setup-driver-unassignments.mjs && node scripts/setup-driver-registration.mjs && node scripts/setup-driver-email-recipients.mjs && node scripts/setup-quote-request-estimate.mjs && node scripts/setup-fleet-images.mjs && npm run db:migrate:stripe",
-    "db:migrate:stripe": "node scripts/setup-stripe-payments.mjs"
+    "db:migrate": "node scripts/setup-quotes.mjs && node scripts/setup-quote-emails.mjs && node scripts/setup-quote-offers.mjs && node scripts/setup-drivers.mjs && node scripts/setup-driver-assignments.mjs && node scripts/setup-driver-unassignments.mjs && node scripts/setup-driver-registration.mjs && node scripts/setup-driver-email-recipients.mjs && node scripts/setup-quote-request-estimate.mjs && node scripts/setup-fleet-images.mjs && npm run db:migrate:stripe && npm run db:migrate:customer-sms",
+    "db:migrate:stripe": "node scripts/setup-stripe-payments.mjs",
+    "db:migrate:customer-sms": "node scripts/setup-customer-sms.mjs"
   },
   "repository": {
     "type": "git",

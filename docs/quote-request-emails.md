@@ -8,8 +8,9 @@ same transaction. No staff price or vehicle review is required.
 
 After entering contact details, customers send the request without a review
 modal and immediately see the saved quote. Customers with an email receive the price and private acceptance link by
-email (when `MAILTRAP_AUTO_SEND=true`). Customers without an email can still submit and view their quote online,
-but receive no outbound link. Booking acceptance also uses email only. When someone
+email (when `MAILTRAP_AUTO_SEND=true`). Customers without an email receive the private link by SMS using their saved
+phone number. Booking acceptance follows the same rule. If both email and
+phone are provided, only email is sent. When someone
 books for another passenger, notifications go to the booker contact. The
 customer chooses **Accept quote & book** once to create the booking and open
 the payment page. Stripe sandbox checkout collects a test payment using the
@@ -42,5 +43,9 @@ production promotion.
 
 Previously sent acknowledgement emails are not resent automatically.
 
-Customer quote and booking notifications use email only. No customer SMS is
-sent. Driver assignment SMS continues to use the existing ClickSend workflow.
+Customer SMS uses the existing ClickSend credentials and sender.
+`CUSTOMER_SMS_AUTO_SEND=true` enables the fallback. An email delivery failure
+does not trigger SMS when an email is present. Synthetic fixtures are skipped.
+The `quote_sms` log prevents duplicate sends and records provider acceptance
+or uncertain delivery. Apply `npm run db:migrate:customer-sms` to each target
+database before deploying. Driver assignment SMS uses its existing workflow.

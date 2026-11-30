@@ -8,7 +8,7 @@ registerHooks({ resolve(specifier, context, nextResolve) {
   if (context.parentURL?.endsWith('/api/customer/quote/accept/route.js')) {
     if (specifier.endsWith('/admin-auth')) return { url: 'data:text/javascript,export const validOrigin = () => true;', shortCircuit: true };
     if (specifier.endsWith('/quote-offers')) return { url: 'data:text/javascript,export const acceptCustomerOffer = async () => ({ quoteId: 54, recipient: "", repeated: false, booking: { reference: "B-PHONE", status: "confirmed" } });', shortCircuit: true };
-    if (specifier.endsWith('/customer-notifications')) return { url: 'data:text/javascript,export const notifyCustomer = async () => ({ channel: null, status: "not_sent" });', shortCircuit: true };
+    if (specifier.endsWith('/customer-notifications')) return { url: 'data:text/javascript,export const notifyCustomer = async () => ({ channel: "sms", status: "accepted" });', shortCircuit: true };
     if (specifier.endsWith('/quote-email')) return { url: 'data:text/javascript,export const sendQuoteEmail = (...args) => globalThis.customerEmailAttempt(...args); export const sendAdminNotification = (...args) => globalThis.adminBookingAlert(...args);', shortCircuit: true };
   }
   try { return nextResolve(specifier, context); }
@@ -36,13 +36,13 @@ test('automatic quote email is skipped for phone-only customers', async () => {
   assert.equal(await sendNewQuoteEmail('Q-PHONE'), undefined);
 });
 
-test('phone-only booking acceptance sends no customer message and keeps the admin alert', async () => {
+test('phone-only booking acceptance sends SMS only and keeps the admin alert', async () => {
   const response = await POST(new Request('http://localhost/api/customer/quote/accept', { method: 'POST', body: JSON.stringify({ token: 'test', accepted: true }) }));
   assert.equal(response.status, 201);
   const result = await response.json();
   assert.equal(result.booking.reference, 'B-PHONE');
   assert.equal(result.emailStatus, 'not_sent');
-  assert.equal(result.smsStatus, 'not_sent');
+  assert.equal(result.smsStatus, 'accepted');
   assert.equal(result.adminEmailStatus, 'accepted');
   assert.equal(customerEmails, 0); assert.equal(adminAlerts, 1);
 });
