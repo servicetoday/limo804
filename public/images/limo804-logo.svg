@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="304" height="88" viewBox="0 0 304 88" fill="none">
+  <defs>
+    <linearGradient id="gold" x1="12" y1="25" x2="158" y2="74" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F6DC9C"/>
+      <stop offset=".5" stop-color="#DFB45F"/>
+      <stop offset="1" stop-color="#B67D2D"/>
+    </linearGradient>
+    <linearGradient id="ocean" x1="175" y1="34" x2="287" y2="73" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#75E8D4"/>
+      <stop offset=".48" stop-color="#2CC6C4"/>
+      <stop offset="1" stop-color="#2698CE"/>
+    </linearGradient>
+    <linearGradient id="roof" x1="20" y1="12" x2="284" y2="25" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#B67D2D"/>
+      <stop offset=".38" stop-color="#F6DC9C"/>
+      <stop offset=".72" stop-color="#75E8D4"/>
+      <stop offset="1" stop-color="#2698CE"/>
+    </linearGradient>
+  </defs>
+  <!-- A single sweeping roofline keeps the wordmark connected to the ride. -->
+  <path d="M19 25C38 16 62 14 86 16C109 5 127 4 151 6C172 7 188 13 207 20L264 25" stroke="url(#roof)" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M91 17C113 9 132 8 151 10C166 11 180 15 191 20" stroke="url(#gold)" stroke-width="1.1" stroke-linecap="round" opacity=".55"/>
+  <path d="M10 29H45M273 25H286" stroke="url(#roof)" stroke-width="2" stroke-linecap="round"/>
+  <!-- Custom outlined lettering stays consistent on every device. -->
+  <g fill="url(#gold)">
+    <path d="M10 35H18V64H41V72H10V35Z"/>
+    <path d="M49 35H57V72H49V35Z"/>
+    <path d="M67 72V35H76L89 55L102 35H111V72H103V49L89 69L75 49V72H67Z"/>
+    <!-- The letter O is a wide, perfectly circular ring. -->
+    <path fill-rule="evenodd" d="M159 53.5A19.5 19.5 0 1 1 120 53.5A19.5 19.5 0 1 1 159 53.5ZM151 53.5A11.5 11.5 0 1 0 128 53.5A11.5 11.5 0 1 0 151 53.5Z" clip-rule="evenodd"/>
+  </g>
+  <g fill="url(#ocean)">
+    <path fill-rule="evenodd" d="M188.5 34C197.5 34 203 38.1 203 44.4C203 48.2 201.1 51.1 197.9 52.8C202.2 54.5 204.5 57.7 204.5 62C204.5 69.1 198.6 73 188.5 73C178.4 73 172.5 69.1 172.5 62C172.5 57.7 174.8 54.5 179.1 52.8C175.9 51.1 174 48.2 174 44.4C174 38.1 179.5 34 188.5 34ZM188.5 40.5C184.2 40.5 182 42 182 44.8C182 47.6 184.2 49.1 188.5 49.1C192.8 49.1 195 47.6 195 44.8C195 42 192.8 40.5 188.5 40.5ZM188.5 56C183.4 56 180.5 57.8 180.5 61.1C180.5 64.4 183.4 66.2 188.5 66.2C193.6 66.2 196.5 64.4 196.5 61.1C196.5 57.8 193.6 56 188.5 56Z" clip-rule="evenodd"/>
+    <!-- The numeral zero is narrower, taller and unmistakably slashed. -->
+    <path fill-rule="evenodd" d="M227 34C237.5 34 243 41.1 243 53.5C243 65.9 237.5 73 227 73C216.5 73 211 65.9 211 53.5C211 41.1 216.5 34 227 34ZM227 41C221.8 41 219 45.2 219 53.5C219 61.8 221.8 66 227 66C232.2 66 235 61.8 235 53.5C235 45.2 232.2 41 227 41Z" clip-rule="evenodd"/>
+    <path d="M219.5 63L233 42L235.7 44L222.2 65L219.5 63Z"/>
+    <path fill-rule="evenodd" d="M270 72V64H248V57L268 35H278V57H285V64H278V72H270ZM270 57V44L258.2 57H270Z" clip-rule="evenodd"/>
+  </g>
+  <path d="M11 82H157" stroke="url(#gold)" stroke-width="1.2" opacity=".45"/>
+  <path d="M174 82H284" stroke="url(#ocean)" stroke-width="1.2" opacity=".45"/>
+</svg>
